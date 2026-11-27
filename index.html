@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PenWell</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f5bd1">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 /* Layout: one full-height app; a slim tool strip on top, the paper fills the rest. Paper stays white in both themes. */
 :root {
@@ -2292,6 +2296,14 @@ Br("#importfile").addEventListener("change",async t=>{let r=t.target.files[0];if
  pal&&new MutationObserver(function(){busy||later()}).observe(pal,{childList:!0});
  var grpT=Q('.toolbar [aria-label="Tool"]');grpT&&new MutationObserver(function(){busy||later()}).observe(grpT,{attributes:!0,subtree:!0,attributeFilter:["aria-pressed"]});
 })();
+</script>
+<script>
+// Lets PenWell be installed as an app and open offline.
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
