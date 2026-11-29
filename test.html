@@ -2261,7 +2261,7 @@ let taken=new Set(nb.sections.map(s=>s.id));for(let s of nb.sections){if(rn.sect
 rn.id!==nb.id&&!xr.notebooks.some(n=>n.id===rn.id)&&await GDrenb(nb,rn.id)}
 let kn=new Set((GD.cfg.known||{})[nb.id]||[]),since=(GD.cfg.syncAt||{})[nb.id]||"",L=new Map(),secs=[];
 for(let s of nb.sections)for(let p of s.pages)L.set(p.id,{p,s});
-let total=L.size;
+let total=L.size,ord=new Map(nb.sections.map(s=>[s,s.pages.slice()]));
 for(let rs of rn.sections){let ls=nb.sections.find(s=>s.id===rs.id),ns=ls||{id:rs.id,name:rs.name||"Section",color:rs.color||jN(nb),pages:[]};ls&&rs.name&&rs.name!==ls.name&&ts(rn.updated)>ts(nb.updated)&&(ls.name=rs.name,ls.color=rs.color||ls.color);let pages=[];
 for(let rp of rs.pages||[]){if(!rp||!rp.id)continue;let lo=L.get(rp.id);
 if(!lo){if(same&&kn.has(rp.id))continue;if(a0(rp.id))continue;await GDput(rp);pages.push({id:rp.id,title:rp.title||"",created:rp.created||Ni(),updated:rp.updated||Ni()});continue}
@@ -2271,7 +2271,7 @@ pages.push(lp)}
 ns.pages=pages;secs.push(ns)}
 let gone=[];for(let[id,{p}]of L)same&&kn.has(id)&&ts(p.updated)<=since&&gone.push(id);
 gone.length>3&&gone.length>total/2&&(gone=[]);
-for(let[id,{p,s}]of L){if(gone.includes(id))continue;let tg=secs.find(x=>x.id===s.id);tg||(tg={...s,pages:[]},secs.push(tg));let i=s.pages.indexOf(p),prev=i>0?s.pages[i-1].id:null,j=prev?tg.pages.findIndex(x=>x.id===prev):-1;tg.pages.splice(j+1,0,p)}
+for(let[id,{p,s}]of L){if(gone.includes(id))continue;let tg=secs.find(x=>x.id===s.id);tg||(tg={...s,pages:[]},secs.push(tg));let arr=ord.get(s)||[],i=arr.indexOf(p),j=-1;for(let k=i-1;k>=0&&j<0;k--)j=tg.pages.findIndex(x=>x.id===arr[k].id);tg.pages.splice(j+1,0,p)}
 secs=secs.filter(s=>s.pages.length);if(!secs.length)return{newer:0,ch:0};
 nb.sections=secs;rn.name&&rn.name!==nb.name&&ts(rn.updated)>ts(nb.updated)&&(nb.name=rn.name);
 let ch=GDsig(nb)!==before||!!cur,newer=GDsig(nb)!==GDsig(rn);
